@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+
+{% block title %}Lançamentos Financeiros - Overseer{% endblock %}
+
+{% block page_title %}
+Lançamentos Financeiros
+{% endblock %}
+
+
+{% block content %}
+<section class="page-grid-single-column">
+
+    <div class="page-actions">
+        <button id="add-new-btn" class="button button-primary">
+            <i class="fa-solid fa-plus"></i> Novo Lançamento
+        </button>
+    </div>
+
+
+
+    <div id="baixa-container" class="card hidden">
+        <h2 id="baixa-form-title" class="card-title">Confirmar Baixa de Lançamento</h2>
+        <form id="baixa-form">
+            <input type="hidden" id="settlementId" name="id">
+
+            <div class="form-grid-2-col">
+                <div class="form-group">
+                    <label for="paymentDate" class="form-label">Data do Pagamento:</label>
+                    <input type="date" id="paymentDate" name="paymentDate" class="form-input" required>
+                </div>
+
+                <div class="form-group full-width-2-col">
+                    <label for="settlementDescription" class="form-label">Descrição da Baixa (Opcional):</label>
+                    <input type="text" id="settlementDescription" name="settlementDescription"
+                        placeholder="Ex: Pagamento da fatura de energia" class="form-input">
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" id="cancel-baixa-btn" class="button button-secondary">
+                    Cancelar
+                </button>
+                <button type="submit" class="button button-success">
+                    Confirmar Baixa
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div id="form-container" class="card hidden">
+        <h2 id="form-title" class="card-title">Adicionar Novo Lançamento</h2>
+        <form id="item-form">
+            <input type="hidden" id="enterpriseId" name="enterpriseId" value="1">
+            <input type="hidden" id="userId" name="userId" value="123">
+
+            <div class="form-grid-2-col">
+                <div class="form-group full-width-2-col">
+                    <label for="description" class="form-label">Descrição:</label>
+                    <input type="text" id="description" name="description" placeholder="Ex: Pagamento de fornecedor"
+                        class="form-input">
+                </div>
+
+                <div class="form-group">
+                    <label for="type" class="form-label">Tipo:</label>
+                    <select id="type" name="type" class="form-select" required>
+                        <option value="" disabled selected>Selecione o tipo</option>
+                        <option value="Receita">Receita</option>
+                        <option value="Despesa">Despesa</option>
+                    </select>
+                </div>
+
+                <div class="form-group full-width-2-col">
+                    <label for="category-select" class="form-label">Categoria Financeira:</label>
+                    <select id="category-select" name="categoryId" class="form-select" required>
+                        <option value="" disabled selected>Carregando Categorias...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="amount" class="form-label">Valor (R$):</label>
+                    <input type="number" id="amount" name="amount" step="0.01" placeholder="1500.00" class="form-input"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="dueDate" class="form-label">Data de Vencimento:</label>
+                    <input type="date" id="dueDate" name="dueDate" class="form-input" required>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" id="cancel-btn" class="button button-secondary">Cancelar</button>
+                <button type="submit" class="button button-success">Salvar Lançamento</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-icon-wrapper kpi-green">
+                <i class="fa-solid fa-arrow-up"></i>
+            </div>
+            <div class="kpi-info">
+                <p class="kpi-label">Receitas do Período</p>
+                <p id="receitas-mes" class="kpi-value">R$ 0,00</p>
+                <div class="kpi-sub-info">
+                    <small>Pendente: <span id="receitas-pendentes" color="#50c246">+R$ 0,00</span></small>
+                </div>
+            </div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-icon-wrapper kpi-red">
+                <i class="fa-solid fa-arrow-down"></i>
+            </div>
+            <div class="kpi-info">
+                <p class="kpi-label">Despesas do Período</p>
+                <p id="despesas-mes" class="kpi-value">R$ 0,00</p>
+                <div class="kpi-sub-info">
+                    <small>Pendente: <span id="despesas-pendentes" color="#d33737">-R$ 0,00</span></small>
+                </div>
+            </div>
+        </div>
+
+        <div class="kpi-card hidden">
+            <div class="kpi-icon-wrapper kpi-yellow">
+                <i class="fa-solid fa-clock"></i>
+            </div>
+            <div class="kpi-info">
+                <p class="kpi-label">Contas Pendentes</p>
+                <p id="contas-pendentes" class="kpi-value">R$ 0,00</p>
+            </div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-icon-wrapper kpi-blue">
+                <i class="fa-solid fa-scale-balanced"></i>
+            </div>
+            <div class="kpi-info">
+                <p class="kpi-label">Saldo do Período</p>
+                <p id="saldo-mes" class="kpi-value">R$ 0,00</p>
+                <div class="kpi-sub-info">
+                    <small>Projeção: <span id="saldo-projecao">R$ 0,00</span></small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="filter-container" class="filter-container"
+        style="border: 1px solid #ddd; border-radius: 8px; overflow: hidden; margin-bottom: 1rem;">
+
+        <div id="filter-header"
+            style="background-color: #f5f5f5; padding: 10px 15px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-weight: 600; color: #333;">
+                <i class="fa-solid fa-filter"></i> Filtros de Busca
+            </span>
+            <i id="filter-icon" class="fa-solid fa-chevron-down" style="transition: transform 0.3s ease;"></i>
+        </div>
+
+        <form id="filter-form">
+            <div id="filter-wrapper" class="filter-content active">
+                <div class="form-grid-4-col"
+                    style="padding: 15px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; align-items: end;">
+
+                    <div class="form-group">
+                        <label for="filter-type" class="form-label">Tipo:</label>
+                        <select id="filter-type" class="form-select">
+                            <option value="all" selected>Todos</option>
+                            <option value="Receita">Receita</option>
+                            <option value="Despesa">Despesa</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="filter-status" class="form-label">Status:</label>
+                        <select id="filter-status" class="form-select">
+                            <option value="all" selected>Todos</option>
+                            <option value="Baixado">Baixados</option>
+                            <option value="Pendente">Pendentes</option>
+                            <option value="Atrasado">Atrasados</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="filter-start-date" class="form-label">Data Inicial:</label>
+                        <input type="date" id="filter-start-date" class="form-input">
+                    </div>
+
+                    <div class="form-group">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <label for="filter-end-date" class="form-label" style="margin-bottom: 0;">Data
+                                Final:</label>
+                            <div style="display: flex; align-items: center; gap: 0.3rem;">
+                                <input type="checkbox" id="chk-no-end-date" style="cursor: pointer;">
+                                <label for="chk-no-end-date"
+                                    style="font-size: 0.75rem; cursor: pointer; margin: 0; color: #666;">
+                                    Até hoje/Sem limite
+                                </label>
+                            </div>
+                        </div>
+                        <input type="date" id="filter-end-date" class="form-input">
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="button button-primary w-full" style="width: 100%;">
+                            <i class="fa-solid fa-search"></i> Buscar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 class="card-title-small">Balanço do Mês</h3>
+        <p class="card-subtitle">Proporção entre receitas e despesas no período atual.</p>
+        <div class="balance-bar-wrapper">
+            <div id="barra-receitas" class="balance-bar bar-green" style="width: 0%"></div>
+            <div id="barra-despesas" class="balance-bar bar-red" style="width: 0%"></div>
+        </div>
+        <div class="balance-bar-legend">
+            <div class="legend-item">
+                <span class="legend-dot dot-green"></span>
+                <span id="legenda-receitas">Receitas: R$ 0,00</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot dot-red"></span>
+                <span id="legenda-despesas">Despesas: R$ 0,00</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="items-grid" class="entry-grid">
+    </div>
+
+</section>
+{% endblock %}
+
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='script/lancamentos.js') }}" defer></script>
+{% endblock %}

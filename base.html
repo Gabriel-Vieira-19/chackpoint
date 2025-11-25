@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Overseer{% endblock %}</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}" />
+
+    <style>
+        /* Esconde o conteúdo por padrão */
+        .filter-content {
+            display: none;
+        }
+
+        /* Mostra o conteúdo quando tiver a classe active */
+        .filter-content.active {
+            display: block;
+            animation: slideDown 0.3s ease-out forwards;
+        }
+
+        /* Animação suave de entrada */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Classe para girar a seta */
+        .rotate-icon {
+            transform: rotate(180deg);
+        }
+
+        .kpi-sub-info {
+            margin-top: 4px;
+            font-size: 0.85rem;
+            /* Texto um pouco menor */
+            color: #6b7280;
+            /* Cor cinza/muted para dar hierarquia */
+            font-weight: 500;
+        }
+    </style>
+
+    {% block page_css %}{% endblock %}
+</head>
+
+<body>
+    {% include '_sidebar.html' %}
+    <main class="main-content">
+
+        <header class="main-header flex justify-between items-center p-4 bg-white shadow-sm">
+
+            <div class="header-top-row flex items-center gap-4">
+                <button class="hamburger-button text-gray-600 focus:outline-none md:hidden" id="hamburger-btn"
+                    aria-label="Abrir menu">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+
+                <h2 class="text-xl font-semibold text-gray-800">{% block page_title %}Dashboard{% endblock %}</h2>
+            </div>
+
+            <div class="flex items-center gap-6">
+
+                <div class="relative">
+                    <button id="company-switcher-toggle"
+                        class="flex items-center space-x-2 focus:outline-none hover:bg-slate-50 p-1 rounded-md transition border border-transparent hover:border-slate-200">
+                        <div
+                            class="h-8 w-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">
+                            <i class="fa-solid fa-building"></i>
+                        </div>
+                        <div class="hidden md:block text-left">
+                            <span id="company-display-name"
+                                class="block text-sm font-medium text-slate-800">Carregando...</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-xs text-gray-400"></i>
+                    </button>
+
+                    <div id="company-switcher-menu"
+                        class="hidden absolute right-0 mt-2 w-64 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-40">
+                        <div class="py-2">
+                            <p class="text-xs text-slate-400 uppercase font-bold px-4 mb-2">Seus Negócios</p>
+
+                            <div id="company-list-container">
+                                <span class="block px-4 py-2 text-sm text-gray-500">Buscando empresas...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- <div id="header-company-container"
+                    class="hidden md:flex items-center gap-2 px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm border border-blue-100">
+                    <i class="fa-solid fa-building"></i>
+                    <span id="header-company-name" class="font-medium">Empresa</span>
+                </div> -->
+
+                <div class="relative">
+                    <button id="user-menu-btn"
+                        class="user-profile flex items-center gap-2 cursor-pointer focus:outline-none hover:bg-gray-50 p-2 rounded-lg transition-colors">
+                        <i class="fa-solid fa-user-circle text-2xl text-gray-600"></i>
+                        <div class="text-left hidden sm:block">
+                            <span id="user-display-name"
+                                class="block text-sm font-medium text-gray-700">Carregando...</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-xs text-gray-500 transition-transform duration-200"
+                            id="user-chevron"></i>
+                    </button>
+
+                    <div id="user-dropdown"
+                        class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 ring-1 ring-black ring-opacity-5 z-50">
+                        <div class="px-4 py-2 border-b md:hidden" id="mobile-company-info">
+                            <p class="text-xs text-gray-500">Empresa Atual</p>
+                            <p class="text-sm font-medium text-gray-900 truncate" id="mobile-company-name">--</p>
+                        </div>
+
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                            <i class="fa-solid fa-gear w-5 text-center mr-1"></i> Configurações
+                        </a>
+
+                        <a href="#" id="logout-btn" class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                            <i class="fa-solid fa-sign-out-alt w-5 text-center mr-1"></i> Sair
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+    {% block scripts %}
+    {% endblock %}
+
+      <script type="module" src="{{ url_for('static', filename='script/base.js') }}"></script>
+</body>
+
+</html>
